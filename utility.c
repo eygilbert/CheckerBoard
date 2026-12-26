@@ -750,7 +750,7 @@ void detect_nonconversion_draws(PDNgame &game, bool *is_draw_by_repetition, bool
 	if (count < 5)
 		return;
 
-	if (count >= 79) {		/* 40 side moves + 39 other-side moves = 79. */
+	if (count >= 80) {		/* 40 moves by each side. */
 		*is_draw_by_40move_rule = true;
 		return;
 	}
@@ -777,8 +777,11 @@ void detect_nonconversion_draws(PDNgame &game, bool *is_draw_by_repetition, bool
 		positions.push_back(position);
 	}
 
+	/* The oldest position that can repeat is the one right after the last conversion move, count plies back.
+	 * A position can't repeat after only 2 plies.
+	 */
 	int repeat_count = 1;
-	for (int i = 2; i < (int)count; i += 2) {
+	for (int i = 4; i <= (int)count; i += 2) {
 		if (memcmp(&positions[positions.size() - i - 1], &positions.back(), sizeof(position)) == 0) {
 			++repeat_count;
 			if (repeat_count == 3) {
